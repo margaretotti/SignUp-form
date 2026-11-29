@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 
 type FormData = {
   firstName: string;
@@ -18,28 +18,37 @@ const SignUp = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
 
     if (!form.email.includes("@")) {
       setError("Enter a valid email address.");
+      setIsLoading(false);
       return;
     }
     if (form.password.length < 8) {
       setError("Password must be at least 8 characters.");
+      setIsLoading(false);
       return;
     }
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
+      setIsLoading(false);
       return;
     }
 
     setError("");
+    setIsLoading(false);
     console.log("Account created:", form);
   };
 
@@ -52,7 +61,8 @@ const SignUp = () => {
     <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-md">
+        className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-md"
+      >
         <h1 className="text-center text-3xl font-extrabold">
           Create an Account
         </h1>
@@ -127,15 +137,18 @@ const SignUp = () => {
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="mb-6 text-blue-900 hover:underline">
+          className="mb-6 text-blue-900 hover:underline"
+        >
           {showPassword ? "Hide Password" : "Show Password"}
         </button>
 
+        {success && <p className="mb-4 text-sm text-emerald-600">{success}</p>}
         {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-blue-900 py-3 font-medium text-white hover:bg-blue-800">
+          className="w-full rounded-xl bg-blue-900 py-3 font-medium text-white hover:bg-blue-800"
+        >
           Create Account
         </button>
       </form>
